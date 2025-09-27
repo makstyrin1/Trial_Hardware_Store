@@ -1,0 +1,55 @@
+{% extends "main/base.html" %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="product-detail">
+    <div class="row g-4">
+        <div class="col-md-6">
+            <img src="{{ product.image.url }}" class="img-fluid rounded shadow-sm" alt="{{ product.name }}">
+        </div>
+        <div class="col-md-6">
+            <h1 class="display-5 fw-bold">{{ product.name }}</h1>
+            <p class="price fs-2">{{ product.price }} ₽</p>
+            <p class="text-muted">
+                Категория: 
+                <a href="{{ product.category.get_absolute_url }}" class="text-decoration-none">{{ product.category.name }}</a>
+            </p>
+            <div class="mt-4">
+                <h4>Описание</h4>
+                <div class="description text-muted">
+                    {{ product.description|linebreaks }}
+                </div>
+            </div>
+            <div class="mt-4">
+                <form action="{% url 'cart:cart_add' product.id %}" method="post" class="w-50">
+                    {{ cart_product_form }}
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-primary w-100 mt-2">Добавить в корзину</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {% if related_products %}
+    <div class="related-products mt-5 pt-4 border-top">
+        <h2 class="mb-4">Похожие товары</h2>
+        <div class="row g-4">
+            {% for product in related_products %}
+            <div class="col-md-3">
+                <div class="card h-100 shadow-sm">
+                    <a href="{{ product.get_absolute_url }}" class="text-decoration-none text-dark">
+                        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                    </a>
+                    <div class="card-body">
+                        <h6 class="card-title fw-bold">{{ product.name }}</h6>
+                        <p class="price mb-0">{{ product.price }} ₽</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
